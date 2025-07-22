@@ -1,2 +1,6 @@
 // SPDX-License-Identifier: MIT
-pub mod scan;
+mod peak;
+mod scan;
+
+pub use peak::Peak;
+pub use scan::Scan;
