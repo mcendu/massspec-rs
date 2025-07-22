@@ -1,0 +1,7 @@
+[package]
+name = "speccommon"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+lalrpop = "0.22.2"
