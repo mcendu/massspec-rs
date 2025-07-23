@@ -1,6 +1,6 @@
+// SPDX-License-Identifier: MIT
 use std::{collections::HashMap, ops::Deref};
 
-use crate::Peak;
 use crate::Scan;
 
 /// Indexes a collection of scans by a specific scan-local parameter.
@@ -20,6 +20,11 @@ impl<'a> ScanIndex<'a> {
                 .collect(),
         }
     }
+
+    /// Get the indexed parameter name.
+    pub fn parameter(&self) -> &str {
+        &self.parameter
+    }
 }
 
 impl<'a> Deref for ScanIndex<'a> {
@@ -33,22 +38,23 @@ impl<'a> Deref for ScanIndex<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Peak;
 
     #[test]
     fn test_index() {
         let scans = [
-            Scan::new(
+            Scan::from((
                 [("TITLE".to_string(), "SCAN_1".to_string())],
                 [Peak::from((10.0, 1000.0))],
-            ),
-            Scan::new(
+            )),
+            Scan::from((
                 [("TITLE".to_string(), "SCAN_2".to_string())],
                 [Peak::from((20.0, 2000.0))],
-            ),
-            Scan::new(
+            )),
+            Scan::from((
                 [("TITLE".to_string(), "SCAN_3".to_string())],
                 [Peak::from((30.0, 3000.0))],
-            ),
+            )),
         ];
 
         let index = ScanIndex::new("TITLE", scans.iter());

@@ -16,13 +16,10 @@ pub struct Search {
 
 impl Search {
     /// Creates a new `Search` instance.
-    pub fn new<T: IntoIterator<Item = (String, String)>, U: IntoIterator<Item = Scan>>(
-        params: T,
-        scans: U,
-    ) -> Self {
+    pub fn new() -> Self {
         Search {
-            parameters: params.into_iter().collect(),
-            scans: scans.into_iter().collect(),
+            parameters: HashMap::new(),
+            scans: Vec::new(),
         }
     }
 
@@ -36,16 +33,29 @@ impl Search {
         self.parameters.insert(key.to_string(), value.to_string());
     }
 
+    /// Gets the number of scans in the search.
     pub fn len(&self) -> usize {
         self.scans.len()
     }
 
+    /// Appends a scan to the search.
     pub fn push(&mut self, scan: Scan) {
         self.scans.push(scan);
     }
 
+    /// Gets an iterator over the scans in the search.
     pub fn iter(&self) -> slice::Iter<Scan> {
         self.scans.iter()
+    }
+}
+
+impl<T: IntoIterator<Item = (String, String)>, U: IntoIterator<Item = Scan>> From<(T, U)> for Search {
+    fn from(value: (T, U)) -> Self {
+        let (params, scans) = value;
+        Search {
+            parameters: params.into_iter().collect(),
+            scans: scans.into_iter().collect(),
+        }
     }
 }
 

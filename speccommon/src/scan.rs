@@ -17,13 +17,10 @@ pub struct Scan {
 
 impl Scan {
     /// Creates a new `Scan` instance.
-    pub fn new<T: IntoIterator<Item = (String, String)>, U: IntoIterator<Item = Peak>>(
-        params: T,
-        data: U,
-    ) -> Self {
+    pub fn new() -> Self {
         Scan {
-            parameters: params.into_iter().collect(),
-            data: data.into_iter().collect(),
+            parameters: HashMap::new(),
+            data: Vec::new(),
         }
     }
 
@@ -53,6 +50,16 @@ impl Scan {
     }
 }
 
+impl<T: IntoIterator<Item = (String, String)>, U: IntoIterator<Item = Peak>> From<(T, U)> for Scan {
+    fn from(value: (T, U)) -> Self {
+        let (params, data) = value;
+        Scan {
+            parameters: params.into_iter().collect(),
+            data: data.into_iter().collect(),
+        }
+    }
+}
+
 impl IntoIterator for Scan {
     type Item = Peak;
     type IntoIter = vec::IntoIter<Peak>;
@@ -75,10 +82,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_scan_creation() {
+    fn test_from() {
         let params = [("name".to_string(), "example".to_string())];
-        let peaks = [Peak { mass: 100.0, intensity: 50.0 }];
-        let scan = Scan::new(params, peaks);
+        let peaks = [Peak {
+            mass: 100.0,
+            intensity: 50.0,
+        }];
+        let scan = Scan::from((params, peaks));
+
         assert_eq!(scan.get_parameter("name"), Some("example"));
         assert_eq!(scan.get_parameter("nonexistent"), None);
         assert_eq!(scan.len(), 1);
@@ -88,8 +99,11 @@ mod tests {
 
     #[test]
     fn test_scan_push() {
-        let mut scan = Scan::new([], []);
-        scan.push(Peak { mass: 200.0, intensity: 75.0 });
+        let mut scan = Scan::new();
+        scan.push(Peak {
+            mass: 200.0,
+            intensity: 75.0,
+        });
         assert_eq!(scan.len(), 1);
         assert_eq!(scan[0].mass, 200.0);
         assert_eq!(scan[0].intensity, 75.0);
