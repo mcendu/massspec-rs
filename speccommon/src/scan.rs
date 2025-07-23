@@ -16,7 +16,7 @@ pub struct Scan {
 }
 
 impl Scan {
-    /// Creates a new `Scan` instance with the given search parameters and data.
+    /// Creates a new `Scan` instance.
     pub fn new<T: IntoIterator<Item = (String, String)>, U: IntoIterator<Item = Peak>>(
         params: T,
         data: U,
@@ -29,7 +29,7 @@ impl Scan {
 
     /// Gets a scan local parameter.
     pub fn get_parameter(&self, key: &str) -> Option<&str> {
-        self.parameters.get(key).and_then(|s| Some(s.as_str()))
+        self.parameters.get(key).map(|s| s.as_str())
     }
 
     /// Sets a scan local parameter.

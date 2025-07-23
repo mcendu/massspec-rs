@@ -10,3 +10,13 @@ pub struct Peak {
     /// The area or intensity of the peak.
     pub intensity: f32,
 }
+
+impl From<(f32, f32)> for Peak {
+    fn from(tuple: (f32, f32)) -> Self {
+        let (mass, intensity) = tuple;
+        Peak {
+            mass,
+            intensity,
+        }
+    }
+}
