@@ -2,7 +2,7 @@
 use std::str::FromStr;
 use lalrpop_util::ParseError;
 
-use crate::{Peak, Search, Scan};
+use crate::ms::{Peak, Search, Scan};
 
 grammar;
 

@@ -4,7 +4,7 @@ use std::ops::Index;
 use std::slice;
 use std::vec;
 
-use crate::scan::Scan;
+use crate::ms::Scan;
 
 /// Represents the results of a Peptide Mass Fingerprint (PMF) or an MS/MS search.
 pub struct Search {

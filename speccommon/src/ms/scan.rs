@@ -4,7 +4,7 @@ use std::ops::Index;
 use std::slice;
 use std::vec;
 
-use crate::peak::Peak;
+use crate::ms::Peak;
 
 /// A single peak list from a Peptide Mass Fingerprint (PMF) or an MS/MS
 /// search.

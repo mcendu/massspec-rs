@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 use std::{collections::HashMap, ops::Deref};
 
-use crate::Scan;
+use crate::ms::Scan;
 
 /// Indexes a collection of scans by a specific scan-local parameter.
 pub struct ScanIndex<'a> {
@@ -38,7 +38,7 @@ impl<'a> Deref for ScanIndex<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Peak;
+    use crate::ms::Peak;
 
     #[test]
     fn test_index() {
