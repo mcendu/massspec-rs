@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 use lalrpop_util::lalrpop_mod;
 
-lalrpop_mod!(mgf, "/ms/mgf.rs");
+lalrpop_mod!(mgf, "/ms/mgf/mgf.rs");
 
 /// Parses mass spectrometry data in MGF format.
 pub use self::mgf::MgfParser;

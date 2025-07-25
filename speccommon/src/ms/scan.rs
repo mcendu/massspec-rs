@@ -1,3 +1,4 @@
+use std::collections::hash_map;
 // SPDX-License-Identifier: MIT
 use std::collections::HashMap;
 use std::ops::Index;
@@ -32,6 +33,10 @@ impl Scan {
     /// Sets a scan local parameter.
     pub fn set_parameter(&mut self, key: &str, value: &str) {
         self.parameters.insert(key.to_string(), value.to_string());
+    }
+
+    pub fn iter_parameters(&self) -> hash_map::Iter<'_, String, String> {
+        self.parameters.iter()
     }
 
     /// Gets the number of peaks in the scan.
