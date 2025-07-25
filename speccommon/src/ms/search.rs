@@ -1,3 +1,4 @@
+use std::collections::hash_map;
 // SPDX-License-Identifier: MIT
 use std::collections::HashMap;
 use std::ops::Index;
@@ -33,6 +34,10 @@ impl Search {
         self.parameters.insert(key.to_string(), value.to_string());
     }
 
+    pub fn iter_parameters(&self) -> hash_map::Iter<'_, String, String> {
+        self.parameters.iter()
+    }
+
     /// Gets the number of scans in the search.
     pub fn len(&self) -> usize {
         self.scans.len()
@@ -65,6 +70,15 @@ impl IntoIterator for Search {
 
     fn into_iter(self) -> Self::IntoIter {
         self.scans.into_iter()
+    }
+}
+
+impl<'a> IntoIterator for &'a Search {
+    type Item = &'a Scan;
+    type IntoIter = slice::Iter<'a, Scan>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter()
     }
 }
 

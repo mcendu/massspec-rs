@@ -69,6 +69,15 @@ impl IntoIterator for Scan {
     }
 }
 
+impl<'a> IntoIterator for &'a Scan {
+    type Item = &'a Peak;
+    type IntoIter = slice::Iter<'a, Peak>;
+
+    fn into_iter(self) -> Self::IntoIter {
+        self.iter()
+    }
+}
+
 impl Index<usize> for Scan {
     type Output = Peak;
 
