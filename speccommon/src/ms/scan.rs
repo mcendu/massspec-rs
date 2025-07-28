@@ -9,6 +9,7 @@ use crate::ms::Peak;
 
 /// A single peak list from a Peptide Mass Fingerprint (PMF) or an MS/MS
 /// search.
+#[derive(Clone)]
 pub struct Scan {
     /// The local search parameters of the scan.
     parameters: HashMap<String, String>,
