@@ -6,11 +6,11 @@ use crate::ms::Search;
 use crate::ms::Peak;
 
 pub trait WriteMgf {
-    fn write_mgf<T: Write>(&self, writer: &mut T) -> io::Result<()>;
+    fn write_mgf<T: Write>(&self, writer: T) -> io::Result<()>;
 }
 
 impl WriteMgf for Search {
-    fn write_mgf<T: Write>(&self, writer: &mut T) -> io::Result<()> {
+    fn write_mgf<T: Write>(&self, mut writer: T) -> io::Result<()> {
         for (k, v) in self.iter_parameters() {
             write!(writer, "{}={}\n", k, v)?;
         }
