@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: MIT
+use lalrpop_util::ParseError;
+
+use crate::label::{PLabel, LabelData, Modification, PeptidePair};
+
+grammar;
+
+pub PLabel: PLabel = {
+    <path:FilePathSection> <label:LabelData> => PLabel {
+        file_path: String::from(path),
+        label_data: label,
+    },
+};
+
+FilePathSection: String = r"\[FilePath\]" <key:FilePath> => key;
+
+FilePath: String = r"File_Path" <path:Value> => String::from(path);
+
+LabelData: LabelData = {
+    <mods:ModificationDefs> <xlink:XlinkSection> TotalSection <specs:SpectrumSection*> => {
+        LabelData {
+            modifications: mods.into_iter().collect(),
+            reagent: xlink,
+            peptides: specs.into_iter().collect(),
+        }
+    }
+};
+
+ModificationDefs: Vec<(usize, String)> = {
+    r"\[Modification\]" <defs:ModificationDef*> => defs,
+};
+
+ModificationDef: (usize, String) = {
+    <n:Unsigned> <def:Value> => (n, String::from(def)),
+};
+
+XlinkSection: String = r"\[xlink\]" <a:Xlink> => a;
+
+Xlink: String = r"xlink" <a:Value> => String::from(a);
+
+TotalSection: usize = r"\[Total\]" <t:Total> => t;
+
+Total: usize = "total=" <n:Unsigned> => n;
+
+SpectrumSection: (String, PeptidePair) = {
+    SpectrumHeader <title:ScanTitle> <pep:Pep1> => (title, pep),
+};
+
+SpectrumHeader = r"\[Spectrum[0-9]+\]";
+
+ScanTitle: String = "name" <v:Value> => String::from(v);
+
+Pep1: PeptidePair = "pep1=" <pep:PeptidePair> => pep;
+
+PeptidePair: PeptidePair = {
+    <t:Integer> <la:Integer> <lb:Integer> <pa:Peptide> <rs:Real> <pb:Peptide> <e:Real> <m:Modification*> => {
+        PeptidePair {
+            pep_type: t as i32,
+            link_a: la as i32,
+            link_b: lb as i32,
+            sequence_a: pa,
+            re_score: rs,
+            sequence_b: pb,
+            evalue: e,
+            modifications: m,
+        }
+    }
+};
+
+Peptide: String = r"[ACDEFGHIKLMNOPQRSTUVWY]+" => String::from(<>);
+
+Modification: Modification = <p:Integer> "," <i:Unsigned> => Modification {
+    position: p as i32,
+    mod_index: i,
+};
+
+Real: f64 = Number =>? <>.parse::<f64>().map_err(|e| ParseError::User {
+            error: "expects a number"
+        });
+
+Integer: isize = Number =>? <>.parse::<isize>().map_err(|e| ParseError::User {
+            error: "expects an integer"
+        });
+
+Unsigned: usize = Number =>? <>.parse::<usize>().map_err(|e| ParseError::User {
+            error: "expects an unsigned integer"
+        });
+
+Number = {
+    r"[-+]?[0-9]+(\.[0-9]*)?([eE][-+]?[0-9]+)?",
+    r"[-+]?\.[0-9]+([eE][-+]?[0-9]+)?"
+};
+
+Value: &'input str = r"=[^\r\n]*" => {
+    &<>[1..] // knock out the starting "="
+};
