@@ -1,0 +1,65 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug executable 'sellabel'",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=sellabel",
+                    "--package=sellabel"
+                ],
+                "filter": {
+                    "name": "sellabel",
+                    "kind": "bin"
+                }
+            },
+            "args": ["../plabel_example/20250616_0219LX2_1tgfb_471pro_LX2+Jilincx_LNL/20250328_WCWA_LX2_20250219_IPO25cm_60min_DDA_crosslinking_C9_1_HCDFT.cross-linked.LNL.plabel"],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug unit tests in executable 'sellabel'",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--no-run",
+                    "--bin=sellabel",
+                    "--package=sellabel"
+                ],
+                "filter": {
+                    "name": "sellabel",
+                    "kind": "bin"
+                }
+            },
+            "args": [],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug unit tests in library 'speccommon'",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--no-run",
+                    "--lib",
+                    "--package=speccommon"
+                ],
+                "filter": {
+                    "name": "speccommon",
+                    "kind": "lib"
+                }
+            },
+            "args": [],
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

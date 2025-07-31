@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 use std::{collections::HashMap, ops::Deref};
+use unicase::UniCase;
 
 use crate::ms::Scan;
 
 /// Indexes a collection of scans by a specific scan-local parameter.
 pub struct ScanIndex<'a> {
     parameter: String,
-    index: HashMap<&'a str, &'a Scan>,
+    index: HashMap<UniCase<&'a str>, &'a Scan>,
 }
 
 impl<'a> ScanIndex<'a> {
@@ -16,7 +17,9 @@ impl<'a> ScanIndex<'a> {
             parameter: parameter.to_string(),
             index: scans
                 .into_iter()
-                .filter_map(|scan| scan.get_parameter(&parameter).map(|value| (value, scan)))
+                .filter_map(|scan| scan
+                    .get_parameter(&parameter)
+                    .map(|value| (UniCase::new(value), scan)))
                 .collect(),
         }
     }
@@ -28,7 +31,7 @@ impl<'a> ScanIndex<'a> {
 }
 
 impl<'a> Deref for ScanIndex<'a> {
-    type Target = HashMap<&'a str, &'a Scan>;
+    type Target = HashMap<UniCase<&'a str>, &'a Scan>;
 
     fn deref(&self) -> &Self::Target {
         &self.index
@@ -58,9 +61,9 @@ mod tests {
         ];
 
         let index = ScanIndex::new("TITLE", scans.iter());
-        assert_eq!(index.get("SCAN_1").unwrap()[0], Peak::from((10.0, 1000.0)));
-        assert_eq!(index.get("SCAN_2").unwrap()[0], Peak::from((20.0, 2000.0)));
-        assert_eq!(index.get("SCAN_3").unwrap()[0], Peak::from((30.0, 3000.0)));
-        assert!(index.get("NONEXISTENT").is_none());
+        assert_eq!(index.get(&UniCase::new("SCAN_1")).unwrap()[0], Peak::from((10.0, 1000.0)));
+        assert_eq!(index.get(&UniCase::new("SCAN_2")).unwrap()[0], Peak::from((20.0, 2000.0)));
+        assert_eq!(index.get(&UniCase::new("SCAN_3")).unwrap()[0], Peak::from((30.0, 3000.0)));
+        assert!(index.get(&UniCase::new("NONEXISTENT")).is_none());
     }
 }

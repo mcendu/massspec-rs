@@ -2,9 +2,10 @@
 name = "sellabel"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.85.0"
 license.workspace = true
 
 [dependencies]
 clap = { version = "4.5.41", features = ["derive"] }
-rust-ini = "0.21.2"
-speccommon = { version = "0.1.0", path = "../speccommon" }
+speccommon = { version = "0.2.0", path = "../speccommon" }
+unicase = "2.8.1"
