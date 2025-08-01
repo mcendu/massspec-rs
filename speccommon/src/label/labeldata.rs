@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 use ahash::RandomState;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 /// Represents a modification at a specific residue in a peptide.
 #[derive(Debug)]
@@ -34,7 +34,7 @@ pub struct PeptidePair {
 #[derive(Default)]
 pub struct LabelData {
     pub reagent: String,
-    pub modifications: HashMap<usize, String, RandomState>,
+    pub modifications: BTreeMap<usize, String>,
     pub peptides: HashMap<String, PeptidePair, RandomState>,
 }
 
