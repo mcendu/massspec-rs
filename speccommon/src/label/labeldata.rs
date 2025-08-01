@@ -3,7 +3,7 @@ use ahash::RandomState;
 use std::collections::{BTreeMap, HashMap};
 
 /// Represents a modification at a specific residue in a peptide.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Modification {
     /// The position of the residue being modified.
     pub position: i32,
@@ -13,7 +13,7 @@ pub struct Modification {
 }
 
 /// Represents a cross-linked peptide pair.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct PeptidePair {
     /// The type of peptide.
     pub pep_type: i32,

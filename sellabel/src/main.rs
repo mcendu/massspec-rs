@@ -1,25 +1,106 @@
 // SPDX-License-Identifier: MIT
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::{Read, stdout};
+use std::io::{self, Read, Write, stdout};
 use std::process::exit;
 
 use clap::Parser;
+use speccommon::label::{LabelData, PLabel, PLabelParser};
 use speccommon::ms::mgf::MgfParser;
 use speccommon::ms::mgf::WriteMgf;
-use speccommon::label::{PLabel, PLabelParser};
 use speccommon::ms::{ScanIndex, Search};
 use unicase::UniCase;
 
 #[derive(Parser, Debug)]
+#[command(version, about, long_about = None)]
 struct Args {
+    #[arg(short, long, help = "Output merged MGF to specified path")]
+    mgf: Option<String>,
+
     files: Vec<String>,
 }
 
 struct Program {
     combined_search: Search,
+    combined_label: LabelData,
     mgf_parser: MgfParser,
-    known: HashSet<(String, String)>,
+    known: HashSet<String>,
+    mgf_out: Option<String>,
+}
+
+fn output_plabel<W: Write>(info: &PLabel, mut writer: W) -> io::Result<()> {
+    writeln!(writer, "[FilePath]")?;
+    writeln!(writer, "File_Path={}", info.file_path)?;
+    writeln!(writer)?;
+
+    let label_data = &info.label_data;
+
+    writeln!(writer, "[Modifications]")?;
+    for (i, modification) in label_data.modifications.iter() {
+        writeln!(writer, "{}={}", i, modification)?;
+    }
+    writeln!(writer)?;
+
+    writeln!(writer, "[xlink]")?;
+    writeln!(writer, "xlink={}", label_data.reagent)?;
+    writeln!(writer)?;
+
+    writeln!(writer, "[Total]")?;
+    writeln!(writer, "total={}", label_data.peptides.len())?;
+    writeln!(writer)?;
+
+    for ((name, pep1), i) in label_data.peptides.iter().zip(1..) {
+        writeln!(writer, "[Spectrum{}]", i)?;
+        writeln!(writer, "name={}", name)?;
+
+        write!(
+            writer,
+            "pep1={} {} {} {} {} {} {}",
+            pep1.pep_type,
+            pep1.link_a,
+            pep1.link_b,
+            &pep1.sequence_a,
+            pep1.re_score,
+            &pep1.sequence_b,
+            pep1.evalue
+        )?;
+        for i in pep1.modifications.iter() {
+            write!(writer, "{},{}", i.position, i.mod_index)?;
+        }
+
+        writeln!(writer)?;
+    }
+
+    Ok(())
+}
+
+fn append_label(dst: &mut LabelData, src: &LabelData) {
+    // update metadata
+    dst.reagent = src.reagent.clone();
+
+    // merge modification index
+    let last_index = dst
+        .modifications
+        .last_key_value()
+        .map(|(k, _)| k.clone())
+        .unwrap_or(0);
+
+    for (i, s) in &src.modifications {
+        dst.modifications.insert(i + last_index, s.to_string());
+    }
+
+    for (name, pep1) in &src.peptides {
+        if dst.peptides.contains_key(name) {
+            continue;
+        }
+
+        let mut pep1 = (*pep1).clone();
+        for i in &mut pep1.modifications {
+            i.mod_index += last_index;
+        }
+
+        dst.peptides.insert(name.clone(), pep1);
+    }
 }
 
 fn extract(program: &mut Program, info: &PLabel) {
@@ -40,7 +121,6 @@ fn extract(program: &mut Program, info: &PLabel) {
         exit(1);
     });
 
-    let com = search.get_parameter("COM").unwrap_or("");
     let index = ScanIndex::new("TITLE", search.iter());
 
     for i in info.label_data.peptides.keys().map(|k| k.as_str()) {
@@ -49,26 +129,27 @@ fn extract(program: &mut Program, info: &PLabel) {
             Some(scan) => {
                 let scan = *scan;
                 let title = scan.get_parameter("TITLE").unwrap();
-                let cache_key = (com.to_string(), title.to_string());
-                if !known.contains(&cache_key) {
-                    known.insert(cache_key);
+                if !known.contains(title) {
+                    known.insert(String::from(title));
                     combined.push(scan.clone());
                 }
-            },
+            }
             None => {
                 eprintln!("Scan {} not found in {}", i, path);
-            },
+            }
         }
     }
 }
 
 fn main() {
+    let args = Args::parse();
     let mut program = Program {
         combined_search: Search::new(),
+        combined_label: LabelData::new(),
         mgf_parser: MgfParser::new(),
         known: HashSet::new(),
+        mgf_out: args.mgf,
     };
-    let args = Args::parse();
     let plabel_parser = PLabelParser::new();
 
     for f in &args.files {
@@ -87,10 +168,33 @@ fn main() {
         });
 
         extract(&mut program, &info);
+        append_label(&mut program.combined_label, &info.label_data);
     }
 
-    program
-        .combined_search
-        .write_mgf(stdout())
-        .expect("Failed to write MGF output");
+    if let Some(mgf_out) = &program.mgf_out {
+        let out = File::create(mgf_out);
+        if let Err(e) = out {
+            eprintln!("cannot write MGF output to {}: {}", mgf_out, e);
+        } else {
+            program
+                .combined_search
+                .write_mgf(out.unwrap())
+                .unwrap_or_else(|e| {
+                    eprintln!("cannot write MGF output to {}: {}", mgf_out, e);
+                });
+        }
+    }
+
+    output_plabel(
+        &PLabel {
+            file_path: match program.mgf_out {
+                Some(path) => path,
+                None => "unknown.mgf".to_string(),
+            },
+            label_data: program.combined_label,
+        },
+        stdout(),
+    ).unwrap_or_else(|e| {
+        eprintln!("Cannot produce combined PLabel file: {}", e);
+    });
 }
