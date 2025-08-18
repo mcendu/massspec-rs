@@ -12,3 +12,6 @@ lalrpop = "0.22.2"
 ahash = "0.8.12"
 lalrpop-util = { version = "0.22.2", features = ["lexer", "unicode"] }
 unicase = "2.8.1"
+
+[dev-dependencies]
+clippy = "0.0.302"

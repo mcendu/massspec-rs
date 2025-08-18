@@ -5,6 +5,7 @@ mod scan;
 mod search;
 
 pub mod mgf;
+pub mod pf2;
 
 pub use index::ScanIndex;
 pub use peak::Peak;
