@@ -1,24 +1,29 @@
-use std::collections::hash_map;
 // SPDX-License-Identifier: MIT
 use std::collections::HashMap;
+use std::collections::hash_map;
+use std::iter::zip;
 use std::ops::Index;
 use std::slice;
 use std::vec;
 
-use crate::ms::Scan;
+use unicase::UniCase;
 
-/// Represents the results of a Peptide Mass Fingerprint (PMF) or an MS/MS search.
-pub struct Search {
+use crate::ms::Scan;
+use crate::ms::ScanSource;
+
+/// Represents an in-memory collection of Peptite Mass Fingerprint (PMF)
+/// or MS/MS scans.
+pub struct MemorySearch {
     /// The search parameters embedded into the file.
     parameters: HashMap<String, String>,
     /// A collection of scans from the search.
     scans: Vec<Scan>,
 }
 
-impl Search {
+impl MemorySearch {
     /// Creates a new `Search` instance.
     pub fn new() -> Self {
-        Search {
+        MemorySearch {
             parameters: HashMap::new(),
             scans: Vec::new(),
         }
@@ -54,17 +59,19 @@ impl Search {
     }
 }
 
-impl<T: IntoIterator<Item = (String, String)>, U: IntoIterator<Item = Scan>> From<(T, U)> for Search {
+impl<T: IntoIterator<Item = (String, String)>, U: IntoIterator<Item = Scan>> From<(T, U)>
+    for MemorySearch
+{
     fn from(value: (T, U)) -> Self {
         let (params, scans) = value;
-        Search {
+        MemorySearch {
             parameters: params.into_iter().collect(),
             scans: scans.into_iter().collect(),
         }
     }
 }
 
-impl IntoIterator for Search {
+impl IntoIterator for MemorySearch {
     type Item = Scan;
     type IntoIter = vec::IntoIter<Scan>;
 
@@ -73,7 +80,7 @@ impl IntoIterator for Search {
     }
 }
 
-impl<'a> IntoIterator for &'a Search {
+impl<'a> IntoIterator for &'a MemorySearch {
     type Item = &'a Scan;
     type IntoIter = slice::Iter<'a, Scan>;
 
@@ -82,10 +89,42 @@ impl<'a> IntoIterator for &'a Search {
     }
 }
 
-impl Index<usize> for Search {
+impl Index<usize> for MemorySearch {
     type Output = Scan;
 
     fn index(&self, index: usize) -> &Self::Output {
         &self.scans[index]
+    }
+}
+
+pub struct MemoryScanSource {
+    search: MemorySearch,
+    index: HashMap<String, usize>,
+}
+
+impl From<MemorySearch> for MemoryScanSource {
+    fn from(value: MemorySearch) -> Self {
+        let index = zip(0.., value.iter())
+            .filter_map(|(i, scan)| {
+                scan.get_parameter("TITLE")
+                    .map(|value| (UniCase::new(value).to_folded_case(), i))
+            })
+            .collect();
+
+        Self {
+            search: value,
+            index: index,
+        }
+    }
+}
+
+impl ScanSource for MemoryScanSource {
+    fn get(&self, title: &str) -> Option<Scan> {
+        let title = UniCase::new(title).to_folded_case();
+
+        match self.index.get(&title) {
+            Some(i) => Some(self.search[*i].clone()),
+            None => None,
+        }
     }
 }

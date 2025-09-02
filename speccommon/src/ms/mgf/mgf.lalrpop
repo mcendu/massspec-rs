@@ -2,13 +2,13 @@
 use std::str::FromStr;
 use lalrpop_util::ParseError;
 
-use crate::ms::{Peak, Search, Scan};
+use crate::ms::{Peak, MemorySearch, Scan};
 
 grammar;
 
-pub Mgf: Search = {
+pub Mgf: MemorySearch = {
     <params:Parameter*> <scans:Scan*> => {
-        Search::from((params, scans))
+        MemorySearch::from((params, scans))
     }
 }
 

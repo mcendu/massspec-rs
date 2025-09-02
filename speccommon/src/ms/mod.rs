@@ -2,7 +2,8 @@
 mod index;
 mod peak;
 mod scan;
-mod search;
+mod scansource;
+mod mem;
 
 pub mod mgf;
 pub mod pf2;
@@ -10,4 +11,6 @@ pub mod pf2;
 pub use index::ScanIndex;
 pub use peak::Peak;
 pub use scan::Scan;
-pub use search::Search;
+pub use scansource::ScanSource;
+pub use mem::MemorySearch;
+pub use mem::MemoryScanSource;

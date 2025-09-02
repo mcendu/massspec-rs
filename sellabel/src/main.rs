@@ -8,7 +8,7 @@ use clap::Parser;
 use speccommon::label::{LabelData, PLabel, PLabelParser};
 use speccommon::ms::mgf::MgfParser;
 use speccommon::ms::mgf::WriteMgf;
-use speccommon::ms::{ScanIndex, Search};
+use speccommon::ms::{ScanIndex, MemorySearch};
 use unicase::UniCase;
 
 #[derive(Parser, Debug)]
@@ -21,7 +21,7 @@ struct Args {
 }
 
 struct Program {
-    combined_search: Search,
+    combined_search: MemorySearch,
     combined_label: LabelData,
     mgf_parser: MgfParser,
     known: HashSet<String>,
@@ -144,7 +144,7 @@ fn extract(program: &mut Program, info: &PLabel) {
 fn main() {
     let args = Args::parse();
     let mut program = Program {
-        combined_search: Search::new(),
+        combined_search: MemorySearch::new(),
         combined_label: LabelData::new(),
         mgf_parser: MgfParser::new(),
         known: HashSet::new(),
