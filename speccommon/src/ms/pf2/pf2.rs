@@ -1,7 +1,10 @@
 use std::io::{self, Read, Seek, SeekFrom};
 use std::sync::Mutex;
 
-use crate::ms::Scan;
+use ahash::{HashMap, HashMapExt};
+use unicase::UniCase;
+
+use crate::ms::{Scan, ScanSource};
 
 use super::raw::*;
 
@@ -21,6 +24,7 @@ pub struct Pf2Search<R: Read + Seek> {
     file: Mutex<R>,
     title: String,
     scans: Vec<ScanStub>,
+    index: HashMap<String, usize>,
 }
 
 impl<R: Read + Seek> Pf2Search<R> {
@@ -35,7 +39,8 @@ impl<R: Read + Seek> Pf2Search<R> {
             .or_else(|_| Err(io::Error::from(io::ErrorKind::InvalidData)))?;
 
         // index scan data
-        let mut scans = Vec::<ScanStub>::new();
+        let mut scans = Vec::new();
+        let mut index = HashMap::new();
         for _ in 0..header.total_num {
             let mut header = [0u8; size_of::<Pf2ScanHeader>()];
             reader.read(&mut header)?;
@@ -45,19 +50,33 @@ impl<R: Read + Seek> Pf2Search<R> {
             skip_scan_content(&mut reader, &header)?;
             let precursors = load_scan_precursors(&mut reader)?;
 
-            scans.push(ScanStub {
+            let stub = ScanStub {
                 scan_no: header.scan_number as usize,
                 peak_count: header.count as usize,
                 offset: offset,
                 precursors: precursors,
-            })
+            };
+
+            index.insert(Self::gen_title(&title, &stub), scans.len());
+            scans.push(stub);
         }
 
         Ok(Pf2Search {
             file: Mutex::new(reader),
             title,
             scans,
+            index,
         })
+    }
+
+    fn gen_title(com: &str, stub: &ScanStub) -> String {
+        let scan_no = stub.scan_no;
+        let charge = stub.precursors.get(0).map(|p| p.charge).unwrap_or_default();
+        UniCase::new(format!(
+            "{}.{}.{}.{}.{}.dta",
+            com, scan_no, scan_no, charge, 0
+        ))
+        .to_folded_case()
     }
 
     pub fn len(&self) -> usize {
@@ -93,5 +112,14 @@ impl<R: Read + Seek> Pf2Search<R> {
         ];
 
         Ok((metadata, peaks).into())
+    }
+}
+
+impl<R: Read + Seek> ScanSource for Pf2Search<R> {
+    fn get_scan(&self, title: &str) -> Option<Scan> {
+        match self.index.get(&UniCase::new(title).to_folded_case()) {
+            None => None,
+            Some(i) => Some(self.load(*i).unwrap()),
+        }
     }
 }

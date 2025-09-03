@@ -119,7 +119,7 @@ impl From<MemorySearch> for MemoryScanSource {
 }
 
 impl ScanSource for MemoryScanSource {
-    fn get(&self, title: &str) -> Option<Scan> {
+    fn get_scan(&self, title: &str) -> Option<Scan> {
         let title = UniCase::new(title).to_folded_case();
 
         match self.index.get(&title) {

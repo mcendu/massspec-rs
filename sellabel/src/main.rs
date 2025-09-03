@@ -124,7 +124,7 @@ fn extract(program: &mut Program, info: &PLabel) {
     ) as Box<dyn ScanSource>;
 
     for i in info.label_data.peptides.keys().map(|k| k.as_str()) {
-        let scan = search.get(&UniCase::new(i)).clone();
+        let scan = search.get_scan(&UniCase::new(i)).clone();
         match scan {
             Some(scan) => {
                 let title = scan.get_parameter("TITLE").unwrap();
