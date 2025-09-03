@@ -8,7 +8,7 @@ use clap::Parser;
 use speccommon::label::{LabelData, PLabel, PLabelParser};
 use speccommon::ms::mgf::MgfParser;
 use speccommon::ms::mgf::WriteMgf;
-use speccommon::ms::{ScanIndex, MemorySearch};
+use speccommon::ms::{MemoryScanSource, MemorySearch, ScanSource};
 use unicase::UniCase;
 
 #[derive(Parser, Debug)]
@@ -114,20 +114,19 @@ fn extract(program: &mut Program, info: &PLabel) {
         .map(|mut f| f.read_to_string(&mut mgfsrc))
         .unwrap_or_else(|e| {
             eprintln!("Cannot open MGF file {}: {}", path, e);
-            exit(1);
+            exit(1)
         });
-    let search = mgf_parser.parse(&mgfsrc).unwrap_or_else(|e| {
-        eprintln!("Failed to parse MGF file {}: {}", path, e);
-        exit(1);
-    });
-
-    let index = ScanIndex::new("TITLE", search.iter());
+    let search = Box::new(
+        MemoryScanSource::from(mgf_parser.parse(&mgfsrc).unwrap_or_else(|e| {
+            eprintln!("Failed to parse MGF file {}: {}", path, e);
+            exit(1)
+        }))
+    ) as Box<dyn ScanSource>;
 
     for i in info.label_data.peptides.keys().map(|k| k.as_str()) {
-        let scan = index.get(&UniCase::new(i)).clone();
+        let scan = search.get(&UniCase::new(i)).clone();
         match scan {
             Some(scan) => {
-                let scan = *scan;
                 let title = scan.get_parameter("TITLE").unwrap();
                 if !known.contains(title) {
                     known.insert(String::from(title));
@@ -194,7 +193,8 @@ fn main() {
             label_data: program.combined_label,
         },
         stdout(),
-    ).unwrap_or_else(|e| {
+    )
+    .unwrap_or_else(|e| {
         eprintln!("Cannot produce combined PLabel file: {}", e);
     });
 }
