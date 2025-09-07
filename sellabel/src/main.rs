@@ -8,6 +8,7 @@ use clap::Parser;
 use speccommon::label::{LabelData, PLabel, PLabelParser};
 use speccommon::ms::mgf::MgfParser;
 use speccommon::ms::mgf::WriteMgf;
+use speccommon::ms::pf2::Pf2Search;
 use speccommon::ms::{MemoryScanSource, MemorySearch, ScanSource};
 use unicase::UniCase;
 
@@ -109,19 +110,29 @@ fn extract(program: &mut Program, info: &PLabel) {
     let known = &mut program.known;
 
     let path = &info.file_path;
-    let mut mgfsrc = String::new();
-    let _ = File::open(&path)
-        .map(|mut f| f.read_to_string(&mut mgfsrc))
-        .unwrap_or_else(|e| {
+    let mut f = File::open(&path).unwrap_or_else(|e| {
+        eprintln!("Cannot open file {}: {}", path, e);
+        exit(1)
+    });
+
+    let search = if path.ends_with(".pf2") {
+        Box::new(Pf2Search::try_new(&f).unwrap_or_else(|e| {
+            eprintln!("Cannot open file {} as PF2: {}", path, e);
+            exit(1)
+        })) as Box<dyn ScanSource>
+    } else {
+        let mut mgfsrc = String::new();
+        let _ = f.read_to_string(&mut mgfsrc).unwrap_or_else(|e| {
             eprintln!("Cannot open MGF file {}: {}", path, e);
             exit(1)
         });
-    let search = Box::new(
-        MemoryScanSource::from(mgf_parser.parse(&mgfsrc).unwrap_or_else(|e| {
-            eprintln!("Failed to parse MGF file {}: {}", path, e);
-            exit(1)
-        }))
-    ) as Box<dyn ScanSource>;
+        Box::new(MemoryScanSource::from(
+            mgf_parser.parse(&mgfsrc).unwrap_or_else(|e| {
+                eprintln!("Failed to parse MGF file {}: {}", path, e);
+                exit(1)
+            }),
+        )) as Box<dyn ScanSource>
+    };
 
     for i in info.label_data.peptides.keys().map(|k| k.as_str()) {
         let scan = search.get_scan(&UniCase::new(i)).clone();

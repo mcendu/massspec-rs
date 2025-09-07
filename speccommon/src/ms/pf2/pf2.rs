@@ -30,6 +30,7 @@ pub struct Pf2Search<R: Read + Seek> {
 impl<R: Read + Seek> Pf2Search<R> {
     pub fn try_new(mut reader: R) -> io::Result<Self> {
         let mut header = [0u8; size_of::<Pf2Header>()];
+        reader.seek(SeekFrom::Start(0))?;
         reader.read(&mut header)?;
         let header = Pf2Header::from_disk_repr(header);
 
