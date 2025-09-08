@@ -58,7 +58,9 @@ impl<R: Read + Seek> Pf2Search<R> {
                 precursors: precursors,
             };
 
-            index.insert(Self::gen_title(&title, &stub), scans.len());
+            for i in 0..stub.precursors.len() {
+                index.insert(Self::gen_title(&title, &stub, i), scans.len());
+            }
             scans.push(stub);
         }
 
@@ -70,12 +72,12 @@ impl<R: Read + Seek> Pf2Search<R> {
         })
     }
 
-    fn gen_title(com: &str, stub: &ScanStub) -> String {
+    fn gen_title(com: &str, stub: &ScanStub, precursor_index: usize) -> String {
         let scan_no = stub.scan_no;
-        let charge = stub.precursors.get(0).map(|p| p.charge).unwrap_or_default();
+        let precursor = &stub.precursors[precursor_index];
         UniCase::new(format!(
             "{}.{}.{}.{}.{}.dta",
-            com, scan_no, scan_no, charge, 0
+            com, scan_no, scan_no, precursor.charge, precursor_index
         ))
         .to_folded_case()
     }
