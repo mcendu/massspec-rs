@@ -135,7 +135,7 @@ mod tests {
 
     #[test]
     pub fn test_file_header_decode() {
-        const DATA: [u8; 8] = [1, 0, 0, 0, 4, 0, 0, 0];
+        static DATA: [u8; 8] = [1, 0, 0, 0, 4, 0, 0, 0];
         let header = Pf2Header::from_disk_repr(DATA);
         assert_eq!(header.total_num, 1);
         assert_eq!(header.title_char_len, 4);
@@ -143,7 +143,7 @@ mod tests {
 
     #[test]
     pub fn test_scan_header_decode() {
-        const DATA: [u8; 8] = [1, 0, 0, 0, 2, 0, 0, 0];
+        static DATA: [u8; 8] = [1, 0, 0, 0, 2, 0, 0, 0];
         let header = Pf2ScanHeader::from_disk_repr(DATA);
         assert_eq!(header.scan_number, 1);
         assert_eq!(header.count, 2);
@@ -151,7 +151,7 @@ mod tests {
 
     #[test]
     pub fn test_load_data() {
-        const DATA: [u64; 4] = [
+        static DATA: [u64; 4] = [
             1.0f64.to_bits().to_le(),
             2.0f64.to_bits().to_le(),
             3.0f64.to_bits().to_le(),
