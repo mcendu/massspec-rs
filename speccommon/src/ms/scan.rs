@@ -1,5 +1,5 @@
-use std::collections::hash_map;
 // SPDX-License-Identifier: MIT
+use std::collections::hash_map;
 use std::collections::HashMap;
 use std::ops::Index;
 use std::slice;

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 use crate::ms::Scan;
 
 /// A collection of scans that can be indexed by title.

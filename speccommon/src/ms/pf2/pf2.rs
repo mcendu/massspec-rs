@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 use std::io::{self, Read, Seek, SeekFrom};
 use std::sync::Mutex;
 
