@@ -123,7 +123,14 @@ impl<R: Read + Seek> ScanSource for Pf2Search<R> {
     fn get_scan(&self, title: &str) -> Option<Scan> {
         match self.index.get(&UniCase::new(title).to_folded_case()) {
             None => None,
-            Some(i) => Some(self.load(*i).unwrap()),
+            Some(i) => {
+                let mut scan = self.load(*i).unwrap();
+                // a scan may be referred to under multiple aliases
+                // due to the "precursor" field. change TITLE to
+                // reflect the alias used.
+                scan.set_parameter("TITLE", title);
+                Some(scan)
+            },
         }
     }
 }
