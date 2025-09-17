@@ -13,11 +13,12 @@ use speccommon::ms::{MemoryScanSource, MemorySearch, ScanSource};
 use unicase::UniCase;
 
 #[derive(Parser, Debug)]
-#[command(version, about, long_about = None)]
+#[command(version, about = "Concatenates pLabel files.")]
 struct Args {
     #[arg(short, long, help = "Output merged MGF to specified path")]
     mgf: Option<String>,
 
+    #[arg(help = "pLabel files to concatenate")]
     files: Vec<String>,
 }
 
